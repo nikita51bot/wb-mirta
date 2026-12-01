@@ -129,5 +129,6 @@ export default defineConfig([
     'packages/*/dist/',
     'packages/create-mirta/templates/**/*',
     'examples/*/*/dist/',
+    '**/*.gen.ts',
   ]),
 ]);
