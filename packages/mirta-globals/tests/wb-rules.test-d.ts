@@ -87,3 +87,62 @@ describe('wb-rules composite types', () => {
   });
 
 });
+
+describe('wb-rules runtime types', () => {
+
+  it('Should allow null and undefined in dev and RuleOptions.then', () => {
+
+    expectTypeOf(dev['device/control'])
+      .toEqualTypeOf<WbRules.DevValue>();
+
+    expectTypeOf(dev['device'])
+      .toEqualTypeOf<WbRules.DevValue | Record<string, WbRules.DevValue>>();
+
+    const controlRecord = dev['device'] as Record<string, WbRules.DevValue>;
+
+    expectTypeOf(controlRecord['control'])
+      .toEqualTypeOf<WbRules.MqttValue | null | undefined>();
+
+    const rule: WbRules.RuleOptions = {
+      whenChanged: 'device/control',
+      then(newValue) {
+
+        expectTypeOf(newValue)
+          .toEqualTypeOf<WbRules.MqttValue | null | undefined>();
+
+      },
+    };
+
+    expectTypeOf(rule).toExtend<WbRules.RuleOptions>();
+
+  });
+
+  it('Should type module.static and numeric Duktape timers', () => {
+
+    expectTypeOf(module.static)
+      .toEqualTypeOf<WbRules.ModuleStatic>();
+
+    const noop = (): void => undefined;
+
+    expectTypeOf(setTimeout)
+      .toBeCallableWith(noop, 100);
+
+    expectTypeOf(setInterval)
+      .toBeCallableWith(noop, 100);
+
+    expectTypeOf(clearTimeout)
+      .toBeCallableWith(123);
+
+    expectTypeOf(clearInterval)
+      .toBeCallableWith(123);
+
+  });
+
+  it('Should require MqttValue in publish', () => {
+
+    expectTypeOf(publish)
+      .parameters.toEqualTypeOf<[string, WbRules.MqttValue, number?, boolean?]>();
+
+  });
+
+});

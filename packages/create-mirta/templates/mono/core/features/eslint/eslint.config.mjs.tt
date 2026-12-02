@@ -76,6 +76,13 @@ export default defineConfig([
       },
     },
   },
+  // Rules Overrides (wb-rules)
+  {
+    files: ['**/src/wb-rules/**/*.ts'],
+    rules: {
+      '@typescript-eslint/no-non-null-assertion': 'off',
+    },
+  },
   // Stylistic Defaults
   {
     files: ['**/*.{js,mjs,cjs,ts,mts,cts}'],

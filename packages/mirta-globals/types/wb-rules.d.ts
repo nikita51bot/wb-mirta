@@ -130,7 +130,13 @@ declare namespace WbRules {
   /** Тип значения топика MQTT. */
   type MqttValue = string | number | boolean;
 
-  type Dev = Record<string, MqttValue | Record<string, MqttValue>>;
+  /** Значение контрола или мета-топика в рантайме (`null` — нет контрола, `undefined` — нет мета-топика). */
+  type DevValue = MqttValue | null | undefined;
+
+  interface Dev {
+    [topic: `${string}/${string}`]: DevValue;
+    [device: string]: DevValue | Record<string, DevValue>;
+  }
 
   interface MqttMessage {
     topic: string;
@@ -166,7 +172,7 @@ declare namespace WbRules {
      * @param controlId Поле, по которому произошло событие
      */
     then(
-      newValue: MqttValue,
+      newValue: MqttValue | null | undefined,
       deviceId?: string,
       controlId?: string
     ): void;
@@ -650,6 +656,8 @@ declare namespace NodeJS {
   }
 }
 
+declare var module: NodeJS.Module;
+
 /**
  * Путь к текущему сценарию wb-rules (точке входа), даже в модулях.
  * Пример строки: `/etc/wb-rules/my-script.js`
@@ -789,6 +797,45 @@ declare function getControl(controlPath: string): WbRules.Control | undefined;
  *
  **/
 declare function startTicker(name: string, interval: number): void;
+
+/**
+ * Запускает однократный таймер.
+ *
+ * Движок предоставляет таймеры сам и возвращает числовой идентификатор,
+ * а не объект, как это делает Node.
+ *
+ * @param handler Функция, вызываемая по истечении задержки.
+ * @param timeout Задержка в миллисекундах.
+ * @returns Идентификатор таймера для {@link clearTimeout}.
+ *
+ **/
+declare function setTimeout(handler: () => void, timeout?: number): number;
+
+/**
+ * Запускает периодический таймер.
+ *
+ * @param handler Функция, вызываемая на каждом срабатывании.
+ * @param timeout Интервал в миллисекундах.
+ * @returns Идентификатор таймера для {@link clearInterval}.
+ *
+ **/
+declare function setInterval(handler: () => void, timeout?: number): number;
+
+/**
+ * Останавливает однократный таймер.
+ *
+ * @param handle Идентификатор, полученный от {@link setTimeout}.
+ *
+ **/
+declare function clearTimeout(handle: number): void;
+
+/**
+ * Останавливает периодический таймер.
+ *
+ * @param handle Идентификатор, полученный от {@link setInterval}.
+ *
+ **/
+declare function clearInterval(handle: number): void;
 
 /**
  * Запускает однократный таймер с указанным именем,

@@ -70,6 +70,14 @@ export default defineConfig([
       },
     },
   },
+  // Rules Overrides (wb-rules)
+  {
+    files: ['**/src/wb-rules/**/*.ts'],
+    rules: {
+      // Позволяет использовать non-null assertion (!), например dev['deviceId']!['controlId']
+      '@typescript-eslint/no-non-null-assertion': 'off',
+    },
+  },
   // TypeScript Type Definition Overrides
   {
     files: ['packages/*/types/**/*.d.ts'],
