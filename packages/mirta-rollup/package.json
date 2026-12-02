@@ -54,6 +54,7 @@
   "dependencies": {
     "@babel/core": "^7.29.0",
     "@babel/preset-env": "^7.29.2",
+    "@babel/plugin-transform-for-of": "^7.29.17",
     "@babel/plugin-transform-spread": "^7.28.6",
     "@dotenvx/dotenvx": "^1.66.0",
     "@mirta/basics": "workspace:*",
@@ -65,6 +66,7 @@
     "@rollup/plugin-multi-entry": "^7.1.0",
     "@rollup/plugin-node-resolve": "^16.0.3",
     "@rollup/plugin-replace": "^6.0.3",
+    "@rollup/plugin-terser": "^1.0.2",
     "@rollup/plugin-typescript": "^12.3.1",
     "babel-plugin-array-includes": "^2.0.3",
     "del": "^9.0.1",

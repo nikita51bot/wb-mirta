@@ -29,6 +29,10 @@ vi.mock('@rollup/plugin-replace', () => ({
   default: vi.fn(() => ({ name: 'replace' })),
 }));
 
+vi.mock('@rollup/plugin-terser', () => ({
+  default: vi.fn(() => ({ name: 'terser' })),
+}));
+
 vi.mock('@rollup/plugin-babel', () => ({
   babel: vi.fn(() => ({ name: 'babel' })),
 }));
@@ -404,6 +408,56 @@ describe('defineRuntimeConfig', () => {
         cwd: mockCwd,
         rootDir: mockRootDir,
       });
+
+    });
+
+  });
+
+  describe('duktape optimization', () => {
+
+    beforeEach(() => {
+
+      vi.mocked(fs.access).mockResolvedValue(undefined);
+
+    });
+
+    it('should configure babel with loose mode and assumeArray for Duktape', async () => {
+
+      await defineRuntimeConfig({ cwd: mockCwd });
+
+      expect(babel).toHaveBeenCalledWith(expect.objectContaining({
+        assumptions: {
+          iterableIsArray: true,
+        },
+        presets: [
+          ['@babel/preset-env', expect.objectContaining({
+            loose: true,
+          })],
+        ],
+        plugins: expect.arrayContaining([
+          ['@babel/plugin-transform-for-of', { assumeArray: true }],
+          ['@babel/transform-spread', { loose: true }],
+          'array-includes',
+        ]),
+      }));
+
+    });
+
+    it('should skip terser minifier when NODE_ENV is not production', async () => {
+
+      const config = await defineRuntimeConfig({ cwd: mockCwd });
+      const pluginNames = (config.plugins as Plugin[]).map(plugin => plugin.name);
+
+      if (process.env.NODE_ENV === 'production') {
+
+        expect(pluginNames).toContain('terser-modules-only');
+
+      }
+      else {
+
+        expect(pluginNames).not.toContain('terser-modules-only');
+
+      }
 
     });
 
