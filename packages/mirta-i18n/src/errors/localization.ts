@@ -50,8 +50,7 @@ export class LocalizationError extends Error {
         // eslint-disable-next-line @typescript-eslint/unbound-method
         ? LocalizationError.getScoped
         // eslint-disable-next-line @typescript-eslint/unbound-method
-        : LocalizationError.get
-      );
+        : LocalizationError.get);
 
   }
 
@@ -86,8 +85,8 @@ export class LocalizationError extends Error {
     ...args: Parameters<typeof LocalizationError['codeMappings'][T]>
   ): LocalizationError {
 
-    const messageFn
-      = this.codeMappings[code] as (...args: unknown[]) => string;
+    const messageFn: (...args: unknown[]) => string
+      = this.codeMappings[code];
 
     const message = messageFn(...args);
 
@@ -123,8 +122,8 @@ export class LocalizationError extends Error {
     ...args: Parameters<typeof LocalizationError['codeMappings'][TKey]>
   ): LocalizationError {
 
-    const messageFn
-      = this.codeMappings[code] as (...args: unknown[]) => string;
+    const messageFn: (...args: unknown[]) => string
+      = this.codeMappings[code];
 
     const message = messageFn(...args);
 

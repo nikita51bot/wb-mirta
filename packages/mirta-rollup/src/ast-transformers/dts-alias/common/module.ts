@@ -46,7 +46,7 @@ export function getPathDetails(path: string, resolvedModule: ts.ResolvedModuleFu
 
   // Базовые данные оригинального модуля
 
-  let baseName = isPackage
+  const baseName = isPackage
     ? undefined
     : nodePath.basename(path);
 
@@ -102,8 +102,6 @@ export function getPathDetails(path: string, resolvedModule: ts.ResolvedModuleFu
   //
   if (indexType === IndexType.Implicit) {
 
-    baseName = undefined;
-    baseNameNoExtension = undefined;
     extName = undefined;
 
   }

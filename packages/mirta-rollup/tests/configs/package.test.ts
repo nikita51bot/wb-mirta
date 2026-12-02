@@ -533,8 +533,7 @@ describe('definePackageConfig', () => {
       expect(() =>
         definePackageConfig({
           input: 'src/index.ts',
-        })
-      ).toThrow();
+        })).toThrow();
 
     });
 

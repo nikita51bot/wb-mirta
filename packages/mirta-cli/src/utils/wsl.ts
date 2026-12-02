@@ -120,11 +120,11 @@ export async function assertWsl2ConfiguredAsync(connection: MirtaConnection) {
       throw e;
 
     if (e instanceof Error && 'code' in e && e.code === 'ENOENT')
-      throw new Error(t('wsl.notInstalled'));
+      throw new Error(t('wsl.notInstalled'), { cause: e });
 
     throw new Error(t('wsl.error', {
       error: e instanceof Error ? e.message : String(e),
-    }));
+    }), { cause: e });
 
   }
 

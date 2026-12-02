@@ -53,8 +53,8 @@ export class BuildError extends Error {
     ...args: Parameters<typeof BuildError['codeMappings'][T]>
   ): BuildError {
 
-    const messageFn
-      = this.codeMappings[code] as ((...args: unknown[]) => string);
+    const messageFn: (...args: unknown[]) => string
+      = this.codeMappings[code];
 
     const message = messageFn(...args);
 
@@ -154,8 +154,8 @@ export class NpmBuildError extends Error {
     ...args: Parameters<typeof NpmBuildError['codeMappings'][T]>
   ): NpmBuildError {
 
-    const messageFn
-      = this.codeMappings[code] as ((...args: unknown[]) => string);
+    const messageFn: (...args: unknown[]) => string
+      = this.codeMappings[code];
 
     const message = messageFn(...args);
 
@@ -226,8 +226,8 @@ export class AstTransformError extends Error {
     ...args: Parameters<typeof AstTransformError['codeMappings'][T]>
   ): AstTransformError {
 
-    const messageFn
-      = this.codeMappings[code] as ((...args: unknown[]) => string);
+    const messageFn: (...args: unknown[]) => string
+      = this.codeMappings[code];
 
     const message = messageFn(...args);
 

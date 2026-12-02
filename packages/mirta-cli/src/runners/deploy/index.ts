@@ -154,7 +154,6 @@ export async function runAsync(args: StagedArgs) {
   // Финальное сообщение.
   logger.success(isDryRun
     ? t('deploy.simulationComplete')
-    : t('deploy.successful')
-  );
+    : t('deploy.successful'));
 
 }

@@ -89,8 +89,8 @@ export class CreationError extends Error {
     ...args: Parameters<typeof CreationError['codeMappings'][T]>
   ): CreationError {
 
-    const messageFn
-      = this.codeMappings[code] as (...args: unknown[]) => string;
+    const messageFn: (...args: unknown[]) => string
+      = this.codeMappings[code];
 
     const message = messageFn(...args);
 

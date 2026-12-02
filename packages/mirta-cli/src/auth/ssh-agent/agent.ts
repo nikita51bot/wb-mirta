@@ -24,7 +24,8 @@ export async function ensureAgentIsRunningAsync(context: AuthContext): Promise<v
     // Проверяем, отвечает ли агент
 
     const result = await context.runAsync(
-      'ssh-add', ['-l'],
+      'ssh-add',
+      ['-l'],
       {
         env: {
           SSH_AUTH_SOCK,
@@ -96,7 +97,7 @@ export async function ensureAgentIsRunningAsync(context: AuthContext): Promise<v
   }
   catch (e) {
 
-    throw new Error(`Failed to start ssh-agent: ${e instanceof Error ? e.message : String(e)}`);
+    throw new Error(`Failed to start ssh-agent: ${e instanceof Error ? e.message : String(e)}`, { cause: e });
 
   }
 

@@ -68,12 +68,11 @@ export function mapToSchema(
   const localConsumedIndices = new Set(consumedIndices);
 
   const foundKeys = new Set<string>();
-  let nextIndex = 0;
 
   for (let i = 0; i < tokens.length; i++) {
 
     const token = tokens[i];
-    nextIndex = i + 1;
+    const nextIndex = i + 1;
 
     if (token.kind === 'positional') {
 

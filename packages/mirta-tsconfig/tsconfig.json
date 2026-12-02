@@ -23,6 +23,7 @@
     "sourceMap": false,
 
     // Unit-testing requirement
+    "strict": false,
     "strictNullChecks": true
   }
 }

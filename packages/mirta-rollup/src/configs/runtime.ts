@@ -146,6 +146,7 @@ export async function defineRuntimeConfig(
       tsconfig,
       outDir,
       alwaysStrict: false,
+      ignoreDeprecations: '6.0',
     }),
 
     // Транспиляция Babel

@@ -180,9 +180,9 @@ export type _PatchFunc<TState extends StateTree>
  * @internal
  *
  **/
-export type _PatchArgs<TState extends StateTree>
-  = | DeepPartial<TState>
-    | ((state: TState) => void);
+export type _PatchArgs<TState extends StateTree> =
+  | DeepPartial<TState>
+  | ((state: TState) => void);
 
 /**
  * Тип, представляющий геттеры как свойства хранилища.

@@ -209,7 +209,6 @@ describe('readPackage', () => {
       mockReadFileSync.mockReturnValue('{ invalid json }');
 
       expect(() => readPackage('packages/core')).toThrow(
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
         expect.objectContaining({
           code: 'invalidJson',
         })
@@ -270,7 +269,6 @@ describe('readPackage', () => {
       });
 
       expect(() => readPackage('packages/core')).toThrow(
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
         expect.objectContaining({
           code: 'failedToRead',
         })

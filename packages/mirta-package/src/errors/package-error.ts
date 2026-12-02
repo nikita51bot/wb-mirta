@@ -49,8 +49,7 @@ export class PackageError extends Error {
         // eslint-disable-next-line @typescript-eslint/unbound-method
         ? PackageError.getScoped
         // eslint-disable-next-line @typescript-eslint/unbound-method
-        : PackageError.get
-      );
+        : PackageError.get);
 
   }
 
@@ -141,8 +140,8 @@ export class PackageError extends Error {
     ...args: Parameters<typeof PackageError['codeMappings'][T]>
   ): PackageError {
 
-    const messageFn
-      = this.codeMappings[code] as (...args: unknown[]) => string;
+    const messageFn: (...args: unknown[]) => string
+      = this.codeMappings[code];
 
     const message = messageFn(...args);
 
@@ -178,8 +177,8 @@ export class PackageError extends Error {
     ...args: Parameters<typeof PackageError['codeMappings'][TKey]>
   ): PackageError {
 
-    const messageFn
-      = this.codeMappings[code] as (...args: unknown[]) => string;
+    const messageFn: (...args: unknown[]) => string
+      = this.codeMappings[code];
 
     const message = messageFn(...args);
 

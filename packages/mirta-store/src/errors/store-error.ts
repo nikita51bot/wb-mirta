@@ -49,8 +49,7 @@ export class StoreError extends Error {
         // eslint-disable-next-line @typescript-eslint/unbound-method
         ? StoreError.getScoped
         // eslint-disable-next-line @typescript-eslint/unbound-method
-        : StoreError.get
-      );
+        : StoreError.get);
 
   }
 
@@ -115,8 +114,8 @@ export class StoreError extends Error {
     ...args: Parameters<typeof StoreError['codeMappings'][T]>
   ): StoreError {
 
-    const messageFn
-      = this.codeMappings[code] as (...args: unknown[]) => string;
+    const messageFn: (...args: unknown[]) => string
+      = this.codeMappings[code];
 
     const message = messageFn(...args);
 
@@ -152,8 +151,8 @@ export class StoreError extends Error {
     ...args: Parameters<typeof StoreError['codeMappings'][TKey]>
   ): StoreError {
 
-    const messageFn
-      = this.codeMappings[code] as (...args: unknown[]) => string;
+    const messageFn: (...args: unknown[]) => string
+      = this.codeMappings[code];
 
     const message = messageFn(...args);
 

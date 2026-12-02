@@ -165,6 +165,12 @@ describe('replaceEnvVars', () => {
 
 describe('__resetInternalState', () => {
 
+  beforeEach(() => {
+
+    __resetInternalState();
+
+  });
+
   it('should reset loading state when __TEST__ is true', () => {
 
     mockLoadEnv.mockReturnValue({});

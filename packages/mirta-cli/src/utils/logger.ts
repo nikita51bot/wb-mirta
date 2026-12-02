@@ -240,18 +240,9 @@ function formatMessage(
   const color = colors[actualLevel];
   const pill = createPill(actualLevel);
 
-  let text = '';
-
-  if (Array.isArray(message)) {
-
-    text = message.map(x => String(x)).join(' ');
-
-  }
-  else {
-
-    text = String(message);
-
-  }
+  const text = Array.isArray(message)
+    ? message.map(x => String(x)).join(' ')
+    : String(message);
 
   const lineIndent = ' '.repeat(indent);
 

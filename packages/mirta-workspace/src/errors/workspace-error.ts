@@ -67,8 +67,8 @@ export class WorkspaceError extends Error {
     ...args: Parameters<typeof WorkspaceError['codeMappings'][T]>
   ): WorkspaceError {
 
-    const messageFn
-      = this.codeMappings[code] as (...args: unknown[]) => string;
+    const messageFn: (...args: unknown[]) => string
+      = this.codeMappings[code];
 
     const message = messageFn(...args);
 

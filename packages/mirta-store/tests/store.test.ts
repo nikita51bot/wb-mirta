@@ -190,10 +190,14 @@ describe('defineStore', () => {
   it('should support $reset to initial state', () => {
 
     const useSettings = defineStore('resetSettings', {
-      state: () => ({
+      state: (): {
+        volume: number;
+        mute: boolean;
+        theme: 'light' | 'dark';
+      } => ({
         volume: 50,
         mute: false,
-        theme: 'dark' as 'light' | 'dark',
+        theme: 'dark',
       }),
       actions: {
         toggleMute() {
@@ -343,10 +347,12 @@ describe('defineStore', () => {
     expect(store.value ?? 42).toBe(42);
     expect(store.label ?? 'default').toBe('default');
 
-    store.value = 100 as number | null;
-    store.label = 'custom' as string | null;
+    store.value = 100;
+    store.label = 'custom';
 
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
     expect(store.value ?? 42).toBe(100);
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
     expect(store.label ?? 'default').toBe('custom');
 
     store.value = null as number | null;
@@ -714,10 +720,14 @@ describe('defineStore', () => {
   it('should handle boolean state correctly with nullish coalescing', () => {
 
     const useFlags = defineStore('flags', {
-      state: () => ({
-        enabled: undefined as boolean | undefined,
-        active: false as boolean | undefined,
-        visible: true as boolean | undefined,
+      state: (): {
+        enabled: boolean | undefined;
+        active: boolean | undefined;
+        visible: boolean | undefined;
+      } => ({
+        enabled: undefined,
+        active: false,
+        visible: true,
       }),
     });
 
@@ -728,7 +738,8 @@ describe('defineStore', () => {
     expect(store.active ?? true).toBe(false); // false is not nullish
     expect(store.visible ?? false).toBe(true);
 
-    store.enabled = false as boolean | undefined;
+    store.enabled = false;
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
     expect(store.enabled ?? true).toBe(false); // false is not nullish
 
   });
@@ -736,10 +747,14 @@ describe('defineStore', () => {
   it('should handle zero and empty string with nullish coalescing', () => {
 
     const useFalsy = defineStore('falsy', {
-      state: () => ({
-        count: 0 as number | null,
-        text: '' as string | null,
-        nullable: null as number | null,
+      state: (): {
+        count: number | null;
+        text: string | null;
+        nullable: number | null;
+      } => ({
+        count: 0,
+        text: '',
+        nullable: null,
       }),
     });
 

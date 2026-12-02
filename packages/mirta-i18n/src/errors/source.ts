@@ -50,8 +50,7 @@ export class SourceError extends Error {
         // eslint-disable-next-line @typescript-eslint/unbound-method
         ? SourceError.getScoped
         // eslint-disable-next-line @typescript-eslint/unbound-method
-        : SourceError.get
-      );
+        : SourceError.get);
 
   }
 
@@ -121,8 +120,8 @@ export class SourceError extends Error {
     ...args: Parameters<typeof SourceError['codeMappings'][T]>
   ): SourceError {
 
-    const messageFn
-      = this.codeMappings[code] as (...args: unknown[]) => string;
+    const messageFn: (...args: unknown[]) => string
+      = this.codeMappings[code];
 
     const message = messageFn(...args);
 
@@ -158,8 +157,8 @@ export class SourceError extends Error {
     ...args: Parameters<typeof SourceError['codeMappings'][TKey]>
   ): SourceError {
 
-    const messageFn
-      = this.codeMappings[code] as (...args: unknown[]) => string;
+    const messageFn: (...args: unknown[]) => string
+      = this.codeMappings[code];
 
     const message = messageFn(...args);
 

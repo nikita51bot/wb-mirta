@@ -93,8 +93,8 @@ export class SchemaError extends Error {
     ...args: Parameters<typeof errorMessages[TError]>
   ): SchemaError {
 
-    const messageFn
-      = errorMessages[code] as (...args: unknown[]) => string;
+    const messageFn: (...args: unknown[]) => string
+      = errorMessages[code];
 
     const message = messageFn(...args);
 

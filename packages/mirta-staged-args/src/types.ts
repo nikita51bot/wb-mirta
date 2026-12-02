@@ -160,18 +160,18 @@ export interface OptionTerminatorToken {
  * @internal
  *
  **/
-export type Token
-  = | OptionToken
-    | PositionalToken // Позиционный аргумент
-    | OptionTerminatorToken; // Терминатор опций
+export type Token =
+  | OptionToken
+  | PositionalToken // Позиционный аргумент
+  | OptionTerminatorToken; // Терминатор опций
 
 /**
  * Описание типа опции в схеме.
  *
  **/
-export type Option
-  = | { type: 'boolean'; short?: string; default?: boolean }
-    | { type: 'string'; short?: string; default?: string };
+export type Option =
+  | { type: 'boolean'; short?: string; default?: boolean }
+  | { type: 'string'; short?: string; default?: string };
 
 /**
  * Схема опций командной строки.
@@ -361,6 +361,6 @@ export interface StagedArgsContext {
  * @since 0.4.0
  *
  **/
-export type ParseError
-  = | { type: 'unknown-option'; option: string; suggestion?: string }
-    | { type: 'missing-value'; option: string };
+export type ParseError =
+  | { type: 'unknown-option'; option: string; suggestion?: string }
+  | { type: 'missing-value'; option: string };

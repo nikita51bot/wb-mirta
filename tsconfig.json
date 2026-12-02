@@ -1,7 +1,6 @@
 {
   "extends": "@mirta/tsconfig",
   "compilerOptions": {
-    "baseUrl": ".",
     "types": [
       "@mirta/globals",
       "node",
@@ -9,16 +8,16 @@
     ],
     "paths": {
       "@mirta/*": [
-        "packages/mirta-*/src"
+        "./packages/mirta-*/src"
       ],
       "@mirta/basics/fuzzy": [
-        "packages/mirta-basics/src/fuzzy"
+        "./packages/mirta-basics/src/fuzzy"
       ],
       "@mirta/basics/array": [
-        "packages/mirta-basics/src/array"
+        "./packages/mirta-basics/src/array"
       ],
       "mirta": [
-        "packages/mirta/src"
+        "./packages/mirta/src"
       ]
     },
     "verbatimModuleSyntax": false

@@ -2,7 +2,6 @@
   "extends": "@mirta/tsconfig",
   "compilerOptions": {
     "rootDir": ".",
-    "baseUrl": ".",
     "types": [
       "@mirta/globals",
       "node"

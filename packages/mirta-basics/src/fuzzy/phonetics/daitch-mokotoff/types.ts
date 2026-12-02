@@ -27,11 +27,11 @@ export type DaitchMokotoffRule = [number, number, number];
  * @since 0.4.0
  *
  **/
-export type DaitchMokotoffNode
-  = | DaitchMokotoffRule[]
-    | { 0?: DaitchMokotoffRule }
-    | { 1?: DaitchMokotoffRule }
-    | { [key: string]: DaitchMokotoffNode };
+export type DaitchMokotoffNode =
+  | DaitchMokotoffRule[]
+  | { 0?: DaitchMokotoffRule }
+  | { 1?: DaitchMokotoffRule }
+  | { [key: string]: DaitchMokotoffNode };
 
 /**
  * Тип для фонетического кода — строка, гарантированно содержащая 6 цифр.

@@ -7,9 +7,9 @@
  * @since 0.4.0
  *
  **/
-export type Result<TData, TError>
-  = | { hasErrors: false; data: TData }
-    | { hasErrors: true; errors: TError[] };
+export type Result<TData, TError> =
+  | { hasErrors: false; data: TData }
+  | { hasErrors: true; errors: TError[] };
 
 /**
  * Утилита для создания значений типа {@link Result}.
