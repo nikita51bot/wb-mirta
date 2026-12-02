@@ -10,7 +10,7 @@ import { resolveConfigAsync } from '#config/resolve';
 import { authenticateAsync } from '#auth';
 import { resolveWorkspaceContextAsync } from '@mirta/workspace';
 import { loadEnv } from '#utils/env';
-import { hasRemoteGroupAsync } from '#utils/ssh';
+import { closeSshMuxAsync, ensureSshDirAsync, hasRemoteGroupAsync } from '#utils/ssh';
 import { RECOMMENDED_GROUP } from './constants';
 import { assertWsl2ConfiguredAsync } from '#utils/wsl';
 
@@ -95,59 +95,70 @@ export async function runAsync(args: StagedArgs) {
       'https://wiki.wirenboard.com/wiki/SSH\n',
     ]);
 
-  if (!profile.toGroup) {
+  await ensureSshDirAsync(connection);
 
-    // Если группа не указана явно,
-    // то проверяем наличие рекомендуемой группы.
+  try {
 
-    const isGroupExists = await hasRemoteGroupAsync(RECOMMENDED_GROUP, connection, isPasswordAuth);
+    if (!profile.toGroup) {
 
-    if (isGroupExists) {
+      // Если группа не указана явно,
+      // то проверяем наличие рекомендуемой группы.
 
-      profile.toGroup = RECOMMENDED_GROUP;
+      const isGroupExists = await hasRemoteGroupAsync(RECOMMENDED_GROUP, connection, isPasswordAuth);
+
+      if (isGroupExists) {
+
+        profile.toGroup = RECOMMENDED_GROUP;
+
+      }
+      else if (!allowInsecure) {
+
+        // Если группы на контроллере нет,
+        // то выводим рекомендацию использовать отдельную группу.
+
+        logger.warn(t('deploy.useDedicatedGroup', { group: RECOMMENDED_GROUP }));
+
+      }
 
     }
-    else if (!allowInsecure) {
 
-      // Если группы на контроллере нет,
-      // то выводим рекомендацию использовать отдельную группу.
+    // Выполнение синхронизации по маппингам.
+    for (const key of profile.mappings ?? []) {
 
-      logger.warn(t('deploy.useDedicatedGroup', { group: RECOMMENDED_GROUP }));
+      if (!(key in mappingPresets))
+        throw new Error(t('deploy.mappingsNotFound', { key }));
+
+      const mappings = mappingPresets[key];
+
+      for (const mapping of mappings) {
+
+        if (mapping.enabled === false) {
+
+          logger.log(t('deploy.mappingDisabled', {
+            from: mapping.from,
+            to: mapping.to,
+          }));
+
+          continue;
+
+        }
+
+        await runRsyncAsync({
+          mapping,
+          toGroup: mapping.toGroup ?? profile.toGroup,
+          connection,
+          cwd,
+          isDryRun,
+        });
+
+      }
 
     }
 
   }
+  finally {
 
-  // Выполнение синхронизации по маппингам.
-  for (const key of profile.mappings ?? []) {
-
-    if (!(key in mappingPresets))
-      throw new Error(t('deploy.mappingsNotFound', { key }));
-
-    const mappings = mappingPresets[key];
-
-    for (const mapping of mappings) {
-
-      if (mapping.enabled === false) {
-
-        logger.log(t('deploy.mappingDisabled', {
-          from: mapping.from,
-          to: mapping.to,
-        }));
-
-        continue;
-
-      }
-
-      await runRsyncAsync({
-        mapping,
-        toGroup: mapping.toGroup ?? profile.toGroup,
-        connection,
-        cwd,
-        isDryRun,
-      });
-
-    }
+    await closeSshMuxAsync(connection);
 
   }
 

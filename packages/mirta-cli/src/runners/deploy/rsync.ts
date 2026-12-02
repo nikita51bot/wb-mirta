@@ -2,7 +2,7 @@ import type { DeployMapping, MirtaConnection } from '#config/types';
 import { logger } from '#utils/logger';
 import { t } from '#i18n';
 import { runCommandAsync, STDIO_INTERACTIVE } from '#utils/shell';
-import { SSH_AUTH_SOCK } from '#auth/constants';
+import { SSH_AUTH_SOCK, SSH_MUX_ARGS } from '#auth/constants';
 import { KNOWN_SSH_PORT } from '#config/constants';
 import { isExistsAsync, resolveSubpath } from '#src/utils/file-system';
 
@@ -84,13 +84,12 @@ export async function runRsyncAsync(options: RunRsyncOptions): Promise<void> {
 
   const args: string[] = [];
 
-  const sshParts: string[] = [];
+  const sshParts = ['ssh', ...SSH_MUX_ARGS];
 
   if (connection.port && connection.port !== KNOWN_SSH_PORT)
-    sshParts.push(`-p ${connection.port}`);
+    sshParts.push('-p', String(connection.port));
 
-  if (sshParts.length > 0)
-    args.push('-e', `'ssh ${sshParts.join(' ')}'`);
+  args.push('-e', sshParts.join(' '));
 
   // Флаги rsync:
   // -r: рекурсивно
