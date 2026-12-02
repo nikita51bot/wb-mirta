@@ -308,4 +308,75 @@ describe('createInputBindings', () => {
 
   });
 
+  describe('wildcard exports', () => {
+
+    it('should bind multiple inputs to a wildcard export with dts substitution', () => {
+
+      const inputs = ['src/index.ts', 'src/utils/clock.ts', 'src/climate/core.ts'];
+      const normalizedExports = {
+        './dist/index.mjs': { dtsOutputFile: './dist/index.d.mts' },
+        './dist/*.mjs': { dtsOutputFile: './dist/*.d.mts' },
+      };
+
+      const result = createInputBindings(inputs, normalizedExports, false);
+
+      expect(result['src/utils/clock.ts']).toEqual({
+        outputFile: 'utils/clock.mjs',
+        dtsSourceFile: 'dist/dts/utils/clock.d.ts',
+        dtsOutputFile: './dist/utils/clock.d.mts',
+      });
+
+      expect(result['src/climate/core.ts']).toEqual({
+        outputFile: 'climate/core.mjs',
+        dtsSourceFile: 'dist/dts/climate/core.d.ts',
+        dtsOutputFile: './dist/climate/core.d.mts',
+      });
+
+    });
+
+    it('should prefer the most specific wildcard pattern with longest prefix', () => {
+
+      const inputs = ['src/index.ts', 'src/climate/core.ts'];
+      const normalizedExports = {
+        './dist/*.mjs': { dtsOutputFile: './dist/*.d.mts' },
+        './dist/climate/*.mjs': { dtsOutputFile: './dist/climate/custom-*.d.mts' },
+      };
+
+      const result = createInputBindings(inputs, normalizedExports, false);
+
+      expect(result['src/index.ts']?.dtsOutputFile).toBe('./dist/index.d.mts');
+      expect(result['src/climate/core.ts']?.dtsOutputFile).toBe('./dist/climate/custom-core.d.mts');
+
+    });
+
+    it('should prefer longer suffix when wildcard prefixes have equal length', () => {
+
+      const inputs = ['src/utils/other.ts', 'src/utils/date-helper.ts'];
+      const normalizedExports = {
+        './dist/utils/*.mjs': { dtsOutputFile: './dist/utils/*.d.mts' },
+        './dist/utils/*-helper.mjs': { dtsOutputFile: './dist/utils/custom-*.d.mts' },
+      };
+
+      const result = createInputBindings(inputs, normalizedExports, false);
+
+      expect(result['src/utils/other.ts']?.dtsOutputFile).toBe('./dist/utils/other.d.mts');
+      expect(result['src/utils/date-helper.ts']?.dtsOutputFile).toBe('./dist/utils/custom-date.d.mts');
+
+    });
+
+    it('should throw exportHasNoInput if wildcard export has no matching input', () => {
+
+      const inputs = ['src/index.ts'];
+      const normalizedExports = {
+        './dist/index.mjs': {},
+        './dist/utils/*.mjs': {},
+      };
+
+      expect(() => createInputBindings(inputs, normalizedExports, false))
+        .toThrow(NpmBuildError.get('exportHasNoInput', './dist/utils/*.mjs'));
+
+    });
+
+  });
+
 });

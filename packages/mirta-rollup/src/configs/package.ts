@@ -342,6 +342,119 @@ export function normalizeExports(exportsField: PackageExports) {
 
 }
 
+interface ExportPattern {
+  readonly key: string;
+  readonly prefix: string;
+  readonly suffix: string;
+  readonly descriptor: ExportDescriptor;
+}
+
+interface ExportPatternMatch {
+  readonly pattern: ExportPattern;
+  readonly captured: string;
+}
+
+/**
+ * Отбирает из словаря экспорта ключи с подстановкой (`*`).
+ * Поддерживается ровно один символ подстановки на ключ.
+ *
+ **/
+function collectExportPatterns(
+  normalizedExports: Record<string, ExportDescriptor | undefined>
+): ExportPattern[] {
+
+  const patterns: ExportPattern[] = [];
+
+  for (const [key, descriptor] of Object.entries(normalizedExports)) {
+
+    const parts = key.split('*');
+
+    if (parts.length !== 2)
+      continue;
+
+    patterns.push({
+      key,
+      prefix: parts[0],
+      suffix: parts[1],
+      descriptor: descriptor ?? {},
+    });
+
+  }
+
+  return patterns;
+
+}
+
+/**
+ * Сопоставляет путь точки входа с одним из шаблонов экспорта.
+ * При совпадении нескольких выбирается наиболее специфичный.
+ *
+ **/
+function matchExportPattern(
+  patterns: readonly ExportPattern[],
+  exportEntry: string
+): ExportPatternMatch | undefined {
+
+  let result: ExportPatternMatch | undefined;
+
+  for (const pattern of patterns) {
+
+    const { prefix, suffix } = pattern;
+
+    if (!exportEntry.startsWith(prefix))
+      continue;
+
+    if (!exportEntry.endsWith(suffix))
+      continue;
+
+    const capturedLength = exportEntry.length - prefix.length - suffix.length;
+
+    // Пустая подстановка недопустима: путь должен отличаться от шаблона.
+    if (capturedLength <= 0)
+      continue;
+
+    if (result) {
+
+      const prevSpecificity = result.pattern.prefix.length + result.pattern.suffix.length;
+      const nextSpecificity = prefix.length + suffix.length;
+
+      if (prevSpecificity > nextSpecificity)
+        continue;
+
+      if (prevSpecificity === nextSpecificity && result.pattern.prefix.length >= prefix.length)
+        continue;
+
+    }
+
+    result = {
+      pattern,
+      captured: exportEntry.slice(prefix.length, prefix.length + capturedLength),
+    };
+
+  }
+
+  return result;
+
+}
+
+/**
+ * Строит описатель точки входа по результату сопоставления с шаблоном,
+ * подставляя захваченную часть пути в путь файла типов.
+ *
+ **/
+function resolvePatternDescriptor(match: ExportPatternMatch): ExportDescriptor {
+
+  const { dtsOutputFile } = match.pattern.descriptor;
+
+  if (!dtsOutputFile)
+    return {};
+
+  return {
+    dtsOutputFile: dtsOutputFile.replace('*', match.captured),
+  };
+
+}
+
 /**
  * Сопоставляет входные файлы (`src/*.ts`) с выходными (`./dist/*.mjs`)
  * на основе поля `exports` из `package.json`.
@@ -374,6 +487,10 @@ export function createInputBindings(
   const usedExports = new Set<string>();
   const producingOutputs = new Set<string>();
 
+  // Ключи экспорта с подстановкой обрабатываются отдельно:
+  // они соответствуют сразу нескольким входам.
+  const patterns = collectExportPatterns(normalizedExports);
+
   for (const input of inputs) {
 
     if (!input.startsWith('src/'))
@@ -393,9 +510,26 @@ export function createInputBindings(
 
     const exportEntry = `./${outDir}/${outputFile}`;
 
-    usedExports.add(exportEntry);
+    let descriptor = normalizedExports[exportEntry];
 
-    const descriptor = normalizedExports[exportEntry];
+    if (descriptor) {
+
+      usedExports.add(exportEntry);
+
+    }
+    else {
+
+      // Точного ключа нет — пробуем сопоставить с шаблоном.
+      const patternMatch = matchExportPattern(patterns, exportEntry);
+
+      if (patternMatch) {
+
+        usedExports.add(patternMatch.pattern.key);
+        descriptor = resolvePatternDescriptor(patternMatch);
+
+      }
+
+    }
 
     // Проверяет наличие ключа в словаре экспорта (при необходимости).
     if (!descriptor && !skipExports)
